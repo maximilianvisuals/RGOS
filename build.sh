@@ -1101,7 +1101,14 @@ chroot "$ROOTFS" python3 -m compileall -q --invalidation-mode checked-hash /opt/
   || echo "   (bytecode precompile reported errors; continuing, the sources still work)"
 
 # what the cores were built from: pinned by cores.conf, or the latest source at build time
-{ echo "# core | repo | ref (cores.conf) | commit"; cat "$CORES_LOG" "$HERE/work/cores/cores-built.txt" 2>/dev/null | sort -u; } > "$ROOTFS/etc/rgos/cores-built.txt"
+{
+  echo "# core | repo | ref (cores.conf) | commit"
+  for core_log in "$CORES_LOG" "$HERE/work/cores/cores-built.txt"; do
+    if [[ -f "$core_log" ]]; then
+      cat "$core_log"
+    fi
+  done | sort -u
+} > "$ROOTFS/etc/rgos/cores-built.txt"
 echo "==> Core versions (cores.conf):"; sed -n '2,$p' "$ROOTFS/etc/rgos/cores-built.txt" | sed 's/^/   /'
 cp "$HERE/cores.conf" "$ROOTFS/etc/rgos/cores.conf" 2>/dev/null || : > "$ROOTFS/etc/rgos/cores.conf"   # the on-device Core Installer installs the versions pinned here
 echo "==> Building SYSTEM squashfs"
